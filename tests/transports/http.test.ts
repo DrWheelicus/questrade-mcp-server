@@ -1,3 +1,4 @@
+import { request } from "node:http";
 import { createServer as createNetServer, type AddressInfo } from "node:net";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { Client } from "@modelcontextprotocol/sdk/client/index.js";
@@ -24,8 +25,8 @@ describe("startHttp", () => {
     const onSpy = vi.spyOn(process, "on").mockReturnValue(process);
 
     const port = await getFreePort();
-    const ctx = await createServer({ environment: "practice", transport: "http", port });
-    await startHttp(ctx, port);
+    const ctx = await createServer({ environment: "practice", transport: "http", host: "127.0.0.1", port });
+    await startHttp(ctx, port, "127.0.0.1");
 
     shutdown = onSpy.mock.calls.find(([event]) => event === "SIGTERM")![1] as () => void;
     onSpy.mockRestore();
@@ -61,5 +62,22 @@ describe("startHttp", () => {
     expect((await second.listTools()).tools).not.toHaveLength(0);
     await first.close();
     await second.close();
+  });
+
+  // fetch() cannot override Host, so use node:http
+  function getStatus(host: string): Promise<number | undefined> {
+    return new Promise((resolve, reject) => {
+      request(`${baseUrl}/health`, { headers: { host } }, (res) => {
+        res.resume();
+        resolve(res.statusCode);
+      })
+        .on("error", reject)
+        .end();
+    });
+  }
+
+  it("rejects non-local Host headers to block DNS rebinding", async () => {
+    expect(await getStatus("evil.example:3100")).toBe(403);
+    expect(await getStatus("localhost:3100")).toBe(200);
   });
 });

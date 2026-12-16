@@ -93,7 +93,7 @@ Restart your MCP client and ask:
 ## MCP Features
 
 - **Tools**: purpose-built portfolio and market data operations
-- **Transport support**: `stdio` for local clients, Streamable HTTP for remote clients
+- **Transport support**: `stdio` and Streamable HTTP, both for local clients
 - **Validation**: tool inputs validated with Zod schemas
 - **Token lifecycle management**: encrypted persistence and automatic refresh
 
@@ -121,13 +121,14 @@ All runtime configuration is environment-driven:
 | `QUESTRADE_REFRESH_TOKEN` | Yes (first run) | - | OAuth refresh token from Questrade |
 | `QUESTRADE_ENVIRONMENT` | No | `production` | `production` or `practice` |
 | `QUESTRADE_MCP_TRANSPORT` | No | `stdio` | `stdio` or `http` |
+| `QUESTRADE_MCP_HOST` | No | `127.0.0.1` | Address the HTTP transport listens on (`0.0.0.0` in the Docker image) |
 | `QUESTRADE_MCP_PORT` | No | `3100` | Port for HTTP transport |
 | `QUESTRADE_ENCRYPTION_KEY` | No | machine-derived | Override encryption key for token storage |
 | `LOG_LEVEL` | No | `info` | `fatal`, `error`, `warn`, `info`, `debug`, `trace` |
 
 The CLI flag `--transport` overrides `QUESTRADE_MCP_TRANSPORT`.
 
-### HTTP Mode (Remote Clients)
+### HTTP Mode
 
 ```bash
 QUESTRADE_REFRESH_TOKEN=<your-token> node dist/index.js --transport=http
@@ -136,6 +137,8 @@ QUESTRADE_REFRESH_TOKEN=<your-token> node dist/index.js --transport=http
 Server endpoint:
 
 - `http://localhost:3100/mcp`
+
+HTTP mode has no login, so anyone who can reach the port can read your account data. Keep it on your own machine. Requests whose `Host` header is not `localhost`, `127.0.0.1` or `[::1]` are rejected, which stops websites reaching it through DNS rebinding.
 
 ## Token Management
 
@@ -204,8 +207,10 @@ Build and run HTTP transport:
 
 ```bash
 docker build -t questrade-mcp .
-docker run -p 3100:3100 -e QUESTRADE_REFRESH_TOKEN=<your-token> questrade-mcp
+docker run -p 127.0.0.1:3100:3100 -e QUESTRADE_REFRESH_TOKEN=<your-token> questrade-mcp
 ```
+
+Keep the `127.0.0.1:` prefix. Without it, Docker publishes the port to your whole network.
 
 ## CI/CD
 
@@ -220,6 +225,7 @@ docker run -p 3100:3100 -e QUESTRADE_REFRESH_TOKEN=<your-token> questrade-mcp
 - Read-only server scope (no trade placement tools)
 - Input validation on all tool parameters (Zod)
 - HTTP transport uses per-client session isolation
+- HTTP transport rejects non-local `Host` headers (DNS rebinding protection)
 - Docker image runs as non-root user
 
 ## Contributing

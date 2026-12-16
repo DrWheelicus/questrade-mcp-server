@@ -24,6 +24,7 @@ function makeConfig(overrides?: Partial<Config>): Config {
     refreshToken: "test-refresh-token",
     environment: "production",
     transport: "stdio",
+    host: "127.0.0.1",
     port: 3100,
     encryptionKey: "test-key",
     ...overrides,
