@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.3.3](https://github.com/DrWheelicus/questrade-mcp-server/compare/v0.3.2...v0.3.3) (2026-12-16)
+
+
+### Bug Fixes
+
+* make http mode work, including in docker ([#29](https://github.com/DrWheelicus/questrade-mcp-server/issues/29)) ([6f0b512](https://github.com/DrWheelicus/questrade-mcp-server/commit/6f0b5124a14cf08a138e1170a01d247954132e1c))
+
 ## [0.3.2](https://github.com/DrWheelicus/questrade-mcp-server/compare/v0.3.1...v0.3.2) (2026-04-08)
 
 
