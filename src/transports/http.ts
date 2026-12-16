@@ -27,14 +27,14 @@ export async function startHttp(ctx: ServerContext, port: number): Promise<void>
         return;
       }
 
-      await transport.handleRequest(req, res);
+      await transport.handleRequest(req, res, req.body);
       return;
     }
 
     // POST — create new session or route to existing
     if (sessionId && transports.has(sessionId)) {
       const transport = transports.get(sessionId)!;
-      await transport.handleRequest(req, res);
+      await transport.handleRequest(req, res, req.body);
       return;
     }
 
@@ -55,8 +55,8 @@ export async function startHttp(ctx: ServerContext, port: number): Promise<void>
       }
     };
 
-    await ctx.server.connect(transport);
-    await transport.handleRequest(req, res);
+    await ctx.newServer().connect(transport);
+    await transport.handleRequest(req, res, req.body);
   });
 
   app.get("/health", (_req, res) => {

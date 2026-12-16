@@ -8,7 +8,8 @@ import { logger } from "@/log.js";
 import type { Config } from "@/config.js";
 
 export interface ServerContext {
-  server: McpServer;
+  /** An McpServer holds one connection at a time, so each HTTP session needs its own. */
+  newServer: () => McpServer;
   tokenManager: TokenManager;
 }
 
@@ -16,8 +17,13 @@ export async function createServer(config: Config): Promise<ServerContext> {
   const tokenManager = new TokenManager(config);
   await tokenManager.initialize();
 
+  // Shared by all sessions so they respect one rate limit
   const client = new QuestradeClient(tokenManager);
 
+  return { newServer: () => buildServer(client), tokenManager };
+}
+
+function buildServer(client: QuestradeClient): McpServer {
   const server = new McpServer(
     {
       name: "questrade-mcp-server",
@@ -38,7 +44,7 @@ export async function createServer(config: Config): Promise<ServerContext> {
 
   logger.info("MCP server created with all tools registered");
 
-  return { server, tokenManager };
+  return server;
 }
 
 /**

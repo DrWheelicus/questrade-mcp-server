@@ -17,6 +17,6 @@ export async function startStdio(ctx: ServerContext): Promise<void> {
     process.exit(0);
   });
 
-  await ctx.server.connect(transport);
+  await ctx.newServer().connect(transport);
   logger.info("MCP server running on stdio transport");
 }
