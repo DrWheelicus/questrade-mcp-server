@@ -4,6 +4,7 @@ const configSchema = z.object({
   refreshToken: z.string().min(1).optional(),
   environment: z.enum(["production", "practice"]).default("production"),
   transport: z.enum(["stdio", "http"]).default("stdio"),
+  host: z.string().default("127.0.0.1"),
   port: z.coerce.number().int().min(1).max(65535).default(3100),
   encryptionKey: z.string().optional(),
 });
@@ -15,6 +16,7 @@ export function loadConfig(): Config {
     refreshToken: env("QUESTRADE_REFRESH_TOKEN"),
     environment: env("QUESTRADE_ENVIRONMENT"),
     transport: env("QUESTRADE_MCP_TRANSPORT"),
+    host: env("QUESTRADE_MCP_HOST"),
     port: env("QUESTRADE_MCP_PORT"),
     encryptionKey: env("QUESTRADE_ENCRYPTION_KEY"),
   });

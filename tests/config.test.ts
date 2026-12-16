@@ -5,6 +5,7 @@ const KEYS = [
   "QUESTRADE_REFRESH_TOKEN",
   "QUESTRADE_ENVIRONMENT",
   "QUESTRADE_MCP_TRANSPORT",
+  "QUESTRADE_MCP_HOST",
   "QUESTRADE_MCP_PORT",
   "QUESTRADE_ENCRYPTION_KEY",
 ] as const;
@@ -37,6 +38,7 @@ describe("loadConfig", () => {
       QUESTRADE_REFRESH_TOKEN: "tok",
       QUESTRADE_ENVIRONMENT: undefined,
       QUESTRADE_MCP_TRANSPORT: undefined,
+      QUESTRADE_MCP_HOST: undefined,
       QUESTRADE_MCP_PORT: undefined,
       QUESTRADE_ENCRYPTION_KEY: undefined,
     });
@@ -46,6 +48,7 @@ describe("loadConfig", () => {
     expect(config.refreshToken).toBe("tok");
     expect(config.environment).toBe("production");
     expect(config.transport).toBe("stdio");
+    expect(config.host).toBe("127.0.0.1");
     expect(config.port).toBe(3100);
     expect(config.encryptionKey).toBeUndefined();
   });
@@ -55,6 +58,7 @@ describe("loadConfig", () => {
       QUESTRADE_REFRESH_TOKEN: "",
       QUESTRADE_ENVIRONMENT: "",
       QUESTRADE_MCP_TRANSPORT: "",
+      QUESTRADE_MCP_HOST: "",
       QUESTRADE_MCP_PORT: "",
       QUESTRADE_ENCRYPTION_KEY: "",
     });
@@ -64,6 +68,7 @@ describe("loadConfig", () => {
     expect(config.refreshToken).toBeUndefined();
     expect(config.environment).toBe("production");
     expect(config.transport).toBe("stdio");
+    expect(config.host).toBe("127.0.0.1");
     expect(config.port).toBe(3100);
     expect(config.encryptionKey).toBeUndefined();
   });
@@ -73,6 +78,7 @@ describe("loadConfig", () => {
       QUESTRADE_REFRESH_TOKEN: "tok",
       QUESTRADE_ENVIRONMENT: "practice",
       QUESTRADE_MCP_TRANSPORT: "http",
+      QUESTRADE_MCP_HOST: "0.0.0.0",
       QUESTRADE_MCP_PORT: "4100",
       QUESTRADE_ENCRYPTION_KEY: "key",
     });
@@ -81,6 +87,7 @@ describe("loadConfig", () => {
       refreshToken: "tok",
       environment: "practice",
       transport: "http",
+      host: "0.0.0.0",
       port: 4100,
       encryptionKey: "key",
     });

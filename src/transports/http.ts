@@ -1,11 +1,14 @@
 import { randomUUID } from "node:crypto";
 import express from "express";
+import { localhostHostValidation } from "@modelcontextprotocol/sdk/server/middleware/hostHeaderValidation.js";
 import { StreamableHTTPServerTransport } from "@modelcontextprotocol/sdk/server/streamableHttp.js";
 import { logger } from "@/log.js";
 import type { ServerContext } from "@/server.js";
 
-export async function startHttp(ctx: ServerContext, port: number): Promise<void> {
+export async function startHttp(ctx: ServerContext, port: number, host: string): Promise<void> {
   const app = express();
+  // There is no login, so block DNS rebinding: a website must not reach this through the browser
+  app.use(localhostHostValidation());
   app.use(express.json({ limit: "1mb" }));
 
   const transports = new Map<string, StreamableHTTPServerTransport>();
@@ -27,14 +30,14 @@ export async function startHttp(ctx: ServerContext, port: number): Promise<void>
         return;
       }
 
-      await transport.handleRequest(req, res);
+      await transport.handleRequest(req, res, req.body);
       return;
     }
 
     // POST — create new session or route to existing
     if (sessionId && transports.has(sessionId)) {
       const transport = transports.get(sessionId)!;
-      await transport.handleRequest(req, res);
+      await transport.handleRequest(req, res, req.body);
       return;
     }
 
@@ -55,16 +58,16 @@ export async function startHttp(ctx: ServerContext, port: number): Promise<void>
       }
     };
 
-    await ctx.server.connect(transport);
-    await transport.handleRequest(req, res);
+    await ctx.newServer().connect(transport);
+    await transport.handleRequest(req, res, req.body);
   });
 
   app.get("/health", (_req, res) => {
     res.json({ status: "ok", sessions: transports.size });
   });
 
-  const server = app.listen(port, "127.0.0.1", () => {
-    logger.info("MCP server running on Streamable HTTP transport at http://127.0.0.1:%d/mcp", port);
+  const server = app.listen(port, host, () => {
+    logger.info("MCP server running on Streamable HTTP transport at http://%s:%d/mcp", host, port);
   });
 
   const shutdown = () => {

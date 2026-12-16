@@ -28,7 +28,7 @@ async function main(): Promise<void> {
       await startStdio(ctx);
       break;
     case "http":
-      await startHttp(ctx, config.port);
+      await startHttp(ctx, config.port, config.host);
       break;
     default:
       throw new Error(`Unknown transport: ${transport}. Use "stdio" or "http".`);
